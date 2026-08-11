@@ -1,0 +1,108 @@
+{
+  "title": "Linux Sysadmin Apprentice Lab",
+  "version": "2026-08-11",
+  "modules": [
+    {
+      "number": "00",
+      "title": "How to Use the Lab",
+      "summary": "Mindset, architecture, workstation setup",
+      "file": "modules/00-how-to-use-the-lab.html"
+    },
+    {
+      "number": "01",
+      "title": "Linux Mental Model",
+      "summary": "Filesystem, configuration, packages, discovery",
+      "file": "modules/01-linux-mental-model.html"
+    },
+    {
+      "number": "02",
+      "title": "Shell & Documentation",
+      "summary": "Pipes, redirection, help, research discipline",
+      "file": "modules/02-shell-documentation.html"
+    },
+    {
+      "number": "03",
+      "title": "Identity & Permissions",
+      "summary": "Users, groups, sudo, ownership, permissions",
+      "file": "modules/03-identity-permissions.html"
+    },
+    {
+      "number": "04",
+      "title": "SSH & Remote Administration",
+      "summary": "Keys, host trust, Windows tools, file transfer",
+      "file": "modules/04-ssh-remote-administration.html"
+    },
+    {
+      "number": "05",
+      "title": "Networking Foundations",
+      "summary": "IP, CIDR, routing, DNS, sockets, packet troubleshooting",
+      "file": "modules/05-networking-foundations.html"
+    },
+    {
+      "number": "06",
+      "title": "Processes, systemd & Logs",
+      "summary": "Services, journals, process ownership, mystery-service lab",
+      "file": "modules/06-processes-systemd-logs.html"
+    },
+    {
+      "number": "07",
+      "title": "Storage & Recovery",
+      "summary": "Block devices, mounts, filesystems, backup and restore",
+      "file": "modules/07-storage-recovery.html"
+    },
+    {
+      "number": "08",
+      "title": "Docker Foundations",
+      "summary": "Images, containers, volumes, networks, logs",
+      "file": "modules/08-docker-foundations.html"
+    },
+    {
+      "number": "09",
+      "title": "Compose & Operations",
+      "summary": "YAML, multi-service stacks, health, Portainer last",
+      "file": "modules/09-compose-operations.html"
+    },
+    {
+      "number": "10",
+      "title": "DNS & Pi-hole",
+      "summary": "Resolution path, filtering, DHCP handoff, validation",
+      "file": "modules/10-dns-pi-hole.html"
+    },
+    {
+      "number": "11",
+      "title": "Monitoring & Dashboards",
+      "summary": "Uptime Kuma, Telegraf, InfluxDB, Grafana, Homepage",
+      "file": "modules/11-monitoring-dashboards.html"
+    },
+    {
+      "number": "12",
+      "title": "Git & Documentation",
+      "summary": "Version control, Forgejo, change records, runbooks",
+      "file": "modules/12-git-documentation.html"
+    },
+    {
+      "number": "13",
+      "title": "Shell Automation & Wrappers",
+      "summary": "Scripts, exit codes, cron, timers, wrapper archaeology",
+      "file": "modules/13-shell-automation-wrappers.html"
+    },
+    {
+      "number": "14",
+      "title": "Ubuntu/Fedora Break-Fix VMs",
+      "summary": "VirtualBox, firewalld, SELinux, destructive labs",
+      "file": "modules/14-ubuntu-fedora-break-fix-vms.html"
+    },
+    {
+      "number": "15",
+      "title": "Ansible & Capstone",
+      "summary": "Idempotence, inventory, playbooks, undocumented service",
+      "file": "modules/15-ansible-capstone.html"
+    }
+  ],
+  "references": [
+    "reference/troubleshooting-ladder.html",
+    "reference/documentation-template.html",
+    "reference/research-library.html"
+  ],
+  "principle": "GUI last. Understand the thing underneath first."
+}
