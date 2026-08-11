@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>02 — Shell &amp; Documentation | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-02"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav current" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 02</div><h1>Shell &amp; Documentation</h1><p class="subtitle">Pipes, redirection, help, research discipline</p>
+    <div class="pills"><span class="pill">Linux administration</span><span class="pill">Investigation</span><span class="pill">Break/fix</span></div></header>
+    
+<h2>The shell is a composition environment</h2>
+<p>The goal is not to memorize hundreds of commands. Learn how small tools accept input, produce output, return exit status, and can be connected. That lets you discover new tools safely.</p>
+<div class="callout good"><strong>Research order:</strong> local <em>--help</em> / manual → official project docs → source repository/issues for product-specific bugs → reputable community discussion. Always check version and date.</div>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m02-1"> Can explain stdin, stdout, stderr and exit status.</label></li><li><label><input type="checkbox" data-progress="m02-2"> Can explain pipes versus redirection.</label></li><li><label><input type="checkbox" data-progress="m02-3"> Can read a manual page and search inside it.</label></li><li><label><input type="checkbox" data-progress="m02-4"> Can use shell history and quoting without blindly copying commands.</label></li><li><label><input type="checkbox" data-progress="m02-5"> Can formulate a useful web search from a real error.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 02.1</div><h3>Learn a command you have never used</h3></div><span class="tag">Self-service</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>His boss doing the task for him removes the chance to practice discovery. The manual is the first tool for becoming independent.</div>
+    <div class="box"><strong>Your challenge</strong>Choose a harmless installed command you do not know. Without a tutorial, determine its purpose, three useful options, and how to exit its manual page.</div>
+    <div class="box"><strong>Success looks like</strong>Your notes cite the local help/manual and include one safe experiment.</div><div class="box"><strong>Explain it back</strong>How would you recognize an option that may modify or delete data?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Open the manual for the chosen command.</li><li>Inside the pager, discover how to search and quit.</li><li>Compare the manual synopsis with the command's built-in help.</li></ul><details class="hint"><summary>Need a hint?</summary>The manual convention teaches how arguments, options and subcommands are described.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>man ss
+ss --help
+man man
+man less</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 02.2</div><h3>Build a pipeline from evidence</h3></div><span class="tag">Shell composition</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Logs and command output become useful when you can filter them instead of staring at thousands of lines.</div>
+    <div class="box"><strong>Your challenge</strong>Create a pipeline that takes multi-line text, filters for one pattern, sorts the matches and counts unique values.</div>
+    <div class="box"><strong>Success looks like</strong>You can explain what each stage receives and returns.</div><div class="box"><strong>Explain it back</strong>What changes if one stage writes its error to stderr instead of stdout?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research shell pipes and the concepts of standard input/output.</li><li>Look up grep, sort and uniq independently.</li></ul><details class="hint"><summary>Need a hint?</summary>Use a harmless text source such as a copied log sample or package list.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>printf &#x27;%s\n&#x27; web db web cache web db | sort | uniq -c | sort -nr</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 02.3</div><h3>Use exit status as evidence</h3></div><span class="tag">Troubleshooting</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Scripts, systemd and automation decide success or failure largely through exit codes. A message that 'looks okay' is not enough.</div>
+    <div class="box"><strong>Your challenge</strong>Run one command that succeeds and one that fails, then inspect the previous exit status.</div>
+    <div class="box"><strong>Success looks like</strong>You can explain why zero usually means success and non-zero means failure.</div><div class="box"><strong>Explain it back</strong>Why is parsing human-readable output sometimes worse than checking exit status?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Search the Bash manual for exit status.</li><li>Do not use a destructive failure example.</li></ul><details class="hint"><summary>Need a hint?</summary>Use a file existence test or an intentionally invalid lookup.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>true; echo $?
+false; echo $?
+test -e /etc/os-release; echo $?
+test -e /definitely-not-here; echo $?</code></pre></details></section>
+    <nav class="footer-nav"><a href="01-linux-mental-model.html">← 01 — Linux Mental Model</a><a href="03-identity-permissions.html">03 — Identity &amp; Permissions →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>01 — Linux Mental Model | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-01"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav current" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 01</div><h1>Linux Mental Model</h1><p class="subtitle">Filesystem, configuration, packages, discovery</p>
+    <div class="pills"><span class="pill">Linux administration</span><span class="pill">Investigation</span><span class="pill">Break/fix</span></div></header>
+    
+<h2>Mental model</h2>
+<p>Linux is not one giant application. It is a filesystem hierarchy containing programs, configuration, runtime state, device interfaces, logs, user data, and service data. Learn what kind of thing normally lives where before memorizing paths.</p>
+<div class="grid">
+<div class="box"><strong>/etc</strong>System and application configuration.</div>
+<div class="box"><strong>/var</strong>Variable service data, caches, logs, queues, databases.</div>
+<div class="box"><strong>/home</strong>Interactive users' files and per-user configuration.</div>
+<div class="box"><strong>/usr</strong>Most installed programs, libraries, and shared data.</div>
+<div class="box"><strong>/opt and /srv</strong>Common homes for add-on software and locally served data.</div>
+<div class="box"><strong>/run, /proc, /sys, /dev</strong>Runtime state, process/kernel views, and device interfaces.</div>
+</div>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m01-1"> Can describe the purpose of /etc, /var, /home, /usr, /run, /proc, /sys and /dev.</label></li><li><label><input type="checkbox" data-progress="m01-2"> Can distinguish a package, executable, config file, data directory and log.</label></li><li><label><input type="checkbox" data-progress="m01-3"> Can discover which distribution and kernel are running.</label></li><li><label><input type="checkbox" data-progress="m01-4"> Can locate files without relying on a GUI.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 01.1</div><h3>Map an unfamiliar Linux host</h3></div><span class="tag">Discovery</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Before changing a server, know what it is: distribution, version, architecture, kernel, uptime, hostname, storage and memory.</div>
+    <div class="box"><strong>Your challenge</strong>Create a short 'host identity' note for the Pi without installing anything new.</div>
+    <div class="box"><strong>Success looks like</strong>Your note identifies OS family/version, CPU architecture, kernel, hostname, uptime, RAM and mounted filesystems.</div><div class="box"><strong>Explain it back</strong>Which facts came from files, which came from the kernel, and which came from systemd?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Search the local manual/help for tools that report OS release, kernel, memory and filesystems.</li><li>Inspect /etc/os-release and explain why it is more useful than guessing from a desktop theme.</li></ul><details class="hint"><summary>Need a hint?</summary>Linux exposes much of its identity through ordinary text files and virtual filesystems.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>cat /etc/os-release
+uname -a
+hostnamectl
+uptime
+free -h
+lsblk
+df -h</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 01.2</div><h3>Find where a program came from</h3></div><span class="tag">Packages</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>On real servers you will inherit software you did not install. You need to determine whether it came from the OS package manager, a custom path, a container, or a hand-written wrapper.</div>
+    <div class="box"><strong>Your challenge</strong>Pick three common executables and determine their resolved path. For at least one packaged executable, identify the package that owns it.</div>
+    <div class="box"><strong>Success looks like</strong>You can explain PATH lookup versus an absolute path and show which package owns a file.</div><div class="box"><strong>Explain it back</strong>Why can a custom wrapper with the same name as a system tool be dangerous?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research the ideas behind PATH, 'which/command -v', and Debian package ownership.</li><li>Read the package manager help rather than copying an install command.</li></ul><details class="hint"><summary>Need a hint?</summary>A shell resolves a bare command name using PATH. Package databases can often map an installed file back to its package.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>printf &#x27;%s\n&#x27; &quot;$PATH&quot;
+command -v ssh
+readlink -f &quot;$(command -v ssh)&quot;
+dpkg -S &quot;$(command -v ssh)&quot;</code></pre></details></section>
+    <nav class="footer-nav"><a href="00-how-to-use-the-lab.html">← 00 — How to Use the Lab</a><a href="02-shell-documentation.html">02 — Shell &amp; Documentation →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

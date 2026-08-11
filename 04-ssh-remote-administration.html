@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>04 — SSH &amp; Remote Administration | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-04"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav current" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 04</div><h1>SSH &amp; Remote Administration</h1><p class="subtitle">Keys, host trust, Windows tools, file transfer</p>
+    <div class="pills"><span class="pill">OpenSSH</span><span class="pill">Keys</span><span class="pill">Windows Terminal</span><span class="pill">VS Code</span></div></header>
+    
+<h2>SSH is a protocol, trust model and workflow</h2>
+<p>Do not reduce SSH to 'remote terminal.' Learn user authentication, server host identity, configuration, file transfer and tunneling as separate concepts.</p>
+<div class="callout danger"><strong>Key rule:</strong> a private key is secret. A public key is meant to be installed on systems that should accept that identity. Host keys identify servers; user keys authenticate users.</div>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m04-1"> Can connect from Windows Terminal to the Pi.</label></li><li><label><input type="checkbox" data-progress="m04-2"> Can explain known_hosts versus authorized_keys.</label></li><li><label><input type="checkbox" data-progress="m04-3"> Can generate and install an Ed25519 key.</label></li><li><label><input type="checkbox" data-progress="m04-4"> Can use an SSH config alias.</label></li><li><label><input type="checkbox" data-progress="m04-5"> Can transfer a harmless file over SSH.</label></li><li><label><input type="checkbox" data-progress="m04-6"> Can use VS Code Remote SSH without forgetting that SSH is underneath it.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 04.1</div><h3>First connection and host trust</h3></div><span class="tag">SSH</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>The first connection should teach why SSH warns about an unknown server fingerprint.</div>
+    <div class="box"><strong>Your challenge</strong>Connect from Windows to the Pi by IP address. Before accepting the host key, inspect the Pi's host fingerprint locally and compare.</div>
+    <div class="box"><strong>Success looks like</strong>The accepted fingerprint matches the Pi. You can identify where Windows stores known-host entries.</div><div class="box"><strong>Explain it back</strong>How would a changed host key differ from a first-time host key?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Raspberry Pi remote-access docs and Microsoft's OpenSSH overview.</li><li>Research host keys separately from user keys.</li></ul><details class="hint"><summary>Need a hint?</summary>Do not train yourself to type 'yes' automatically to every host-key warning.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># On the Pi console or an already trusted session:
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+# From Windows PowerShell / Windows Terminal:
+ssh username@PI_IP_ADDRESS</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 04.2</div><h3>Key-based login</h3></div><span class="tag">Authentication</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Reusable public-key authentication is standard administration practice and removes password typing from routine SSH sessions without eliminating security.</div>
+    <div class="box"><strong>Your challenge</strong>Generate a dedicated lab key on Windows, install only the public key on the Pi, then prove you can log in using that key.</div>
+    <div class="box"><strong>Success looks like</strong>Login works. You can point to the private key, public key and remote authorized_keys entry and explain which must remain secret.</div><div class="box"><strong>Explain it back</strong>Why should you not disable password authentication until a second key-authenticated session succeeds?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Use Microsoft's OpenSSH/key documentation plus the ssh-keygen manual.</li><li>Choose a meaningful key comment so future-you knows its purpose.</li></ul><details class="hint"><summary>Need a hint?</summary>Keep the password login available until you have positively verified key login from a second session.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># Windows
+ssh-keygen -t ed25519 -C &quot;home-sysadmin-lab&quot;
+# One portable way to append the public key:
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh username@PI_IP_ADDRESS &quot;umask 077; mkdir -p ~/.ssh; cat &gt;&gt; ~/.ssh/authorized_keys&quot;
+ssh username@PI_IP_ADDRESS</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 04.3</div><h3>SSH config, transfer and VS Code</h3></div><span class="tag">Workflow</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Good tooling reduces friction without hiding the protocol.</div>
+    <div class="box"><strong>Your challenge</strong>Create a friendly SSH host alias, transfer one notes file, and open a remote folder with VS Code Remote SSH.</div>
+    <div class="box"><strong>Success looks like</strong>You can perform the same connection from the terminal and VS Code and explain what the GUI is using.</div><div class="box"><strong>Explain it back</strong>What troubleshooting evidence can the terminal SSH client show that a GUI may hide?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read the ssh_config manual section on Host, HostName, User and IdentityFile.</li><li>Read VS Code Remote SSH documentation.</li></ul><details class="hint"><summary>Need a hint?</summary>Use a lab alias such as 'pi-lab'; don't hard-code work hostnames into a public repository.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># Example ~/.ssh/config on Windows
+Host pi-lab
+    HostName 192.168.1.50
+    User labuser
+    IdentityFile ~/.ssh/id_ed25519
+ssh pi-lab
+scp .\notes.txt pi-lab:~/notes.txt</code></pre></details></section>
+    <nav class="footer-nav"><a href="03-identity-permissions.html">← 03 — Identity &amp; Permissions</a><a href="05-networking-foundations.html">05 — Networking Foundations →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troubleshooting Ladder | Linux Sysadmin Apprentice Lab</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body><div class="layout"><aside class="sidebar"><div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Reference</div>
+<a class="nav" href="../index.html">Course Home</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="documentation-template.html">Documentation Template</a>
+<a class="nav" href="research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a>
+</aside>
+<main class="main"><div class="page"><header class="hero"><div class="eyebrow">Reference</div><h1>Troubleshooting Ladder</h1></header>
+<div class="callout blue"><strong>Rule:</strong> find the failing layer before changing the layer.</div>
+<div class="arch">1. Physical / link
+2. Interface state
+3. Address / prefix
+4. Local route
+5. Gateway / routed path
+6. DNS
+7. Socket / listener
+8. Firewall / policy
+9. Process / service manager
+10. Application configuration
+11. Dependency (DB, upstream API, storage, auth)
+12. User-facing behavior</div>
+<table><thead><tr><th>Question</th><th>Evidence to collect</th><th>Common trap</th></tr></thead><tbody>
+<tr><td>Is the host itself healthy?</td><td>Uptime, load, memory pressure, filesystem/inodes, failed units.</td><td>Restarting an app when the disk is full.</td></tr>
+<tr><td>Can the packet leave?</td><td>Interface, address, route, gateway.</td><td>Changing DNS when there is no route.</td></tr>
+<tr><td>Does the name resolve?</td><td>Configured resolver and direct DNS query.</td><td>Calling every DNS error 'internet down.'</td></tr>
+<tr><td>Is anything listening?</td><td>Protocol, local bind address, port, PID.</td><td>Opening a firewall port for a dead service.</td></tr>
+<tr><td>Who owns the process?</td><td>User, parent, cgroup, systemd/container metadata.</td><td>Killing a child process that the supervisor immediately recreates.</td></tr>
+<tr><td>What does the service say?</td><td>Unit/container status plus time-bounded logs.</td><td>Reading an entire log file with no time/service filter.</td></tr>
+<tr><td>What changed?</td><td>Git diff, package updates, config timestamps, deployment history.</td><td>Making several new changes before identifying the original one.</td></tr>
+</tbody></table>
+<details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>uptime
+free -h
+df -hT
+df -ih
+systemctl --failed
+ip link
+ip address
+ip route
+getent hosts example.com
+dig example.com
+sudo ss -lntup
+ps -eo user,pid,ppid,cmd --forest
+journalctl --since &#x27;-20 min&#x27;
+docker ps -a
+docker compose ps</code></pre></details></div></main></div></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Sysadmin Apprentice Lab</title><link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="home"><div class="layout"><aside class="sidebar"><div class="brand">Linux Sysadmin Apprentice Lab</div>
+<div class="brand-sub">A Pi 4 + Windows + VM curriculum</div>
+<a class="nav current" href="index.html">Course Home</a>
+<div class="nav-group">Start here</div><a class="nav" href="modules/00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="reference/documentation-template.html">Runbook Template</a>
+<a class="nav" href="reference/research-library.html">Research Library</a>
+<a class="nav" href="print.html">Printable All-in-One</a>
+</aside><main class="main"><div class="page">
+<header class="hero"><div class="eyebrow">Guided Linux / Networking Apprenticeship</div><h1>Linux Sysadmin Apprentice Lab</h1>
+<p class="subtitle">A practical learning plan for a help-desk technician moving into a networking-flavored Linux systems role. It teaches how to discover undocumented systems, operate a persistent Raspberry Pi homelab, and deliberately break Ubuntu/Fedora VMs until troubleshooting becomes a repeatable habit.</p>
+<div class="pills"><span class="pill">Raspberry Pi 4 8GB</span><span class="pill">Linux</span><span class="pill">Networking</span><span class="pill">SSH</span><span class="pill">Docker</span><span class="pill">Pi-hole</span><span class="pill">TIG</span><span class="pill">systemd</span><span class="pill">Ansible</span></div></header>
+<div class="callout good"><strong>Core philosophy:</strong> GUI last. Understand the thing underneath first.</div>
+<div class="arch">Pi 4 = persistent infrastructure: operate it carefully
+Windows = administrator workstation: observe, connect, capture, edit
+VM      = break/fix victim: snapshot it, abuse it, restore it</div>
+<h2>Course map</h2><div class="grid"><a class="card" style="display:block;color:inherit" href="modules/00-how-to-use-the-lab.html">
+    <div class="task-num">Module 00</div><h3>How to Use the Lab</h3><p class="small">Mindset, architecture, workstation setup</p></a><a class="card" style="display:block;color:inherit" href="modules/01-linux-mental-model.html">
+    <div class="task-num">Module 01</div><h3>Linux Mental Model</h3><p class="small">Filesystem, configuration, packages, discovery</p></a><a class="card" style="display:block;color:inherit" href="modules/02-shell-documentation.html">
+    <div class="task-num">Module 02</div><h3>Shell &amp; Documentation</h3><p class="small">Pipes, redirection, help, research discipline</p></a><a class="card" style="display:block;color:inherit" href="modules/03-identity-permissions.html">
+    <div class="task-num">Module 03</div><h3>Identity &amp; Permissions</h3><p class="small">Users, groups, sudo, ownership, permissions</p></a><a class="card" style="display:block;color:inherit" href="modules/04-ssh-remote-administration.html">
+    <div class="task-num">Module 04</div><h3>SSH &amp; Remote Administration</h3><p class="small">Keys, host trust, Windows tools, file transfer</p></a><a class="card" style="display:block;color:inherit" href="modules/05-networking-foundations.html">
+    <div class="task-num">Module 05</div><h3>Networking Foundations</h3><p class="small">IP, CIDR, routing, DNS, sockets, packet troubleshooting</p></a><a class="card" style="display:block;color:inherit" href="modules/06-processes-systemd-logs.html">
+    <div class="task-num">Module 06</div><h3>Processes, systemd &amp; Logs</h3><p class="small">Services, journals, process ownership, mystery-service lab</p></a><a class="card" style="display:block;color:inherit" href="modules/07-storage-recovery.html">
+    <div class="task-num">Module 07</div><h3>Storage &amp; Recovery</h3><p class="small">Block devices, mounts, filesystems, backup and restore</p></a><a class="card" style="display:block;color:inherit" href="modules/08-docker-foundations.html">
+    <div class="task-num">Module 08</div><h3>Docker Foundations</h3><p class="small">Images, containers, volumes, networks, logs</p></a><a class="card" style="display:block;color:inherit" href="modules/09-compose-operations.html">
+    <div class="task-num">Module 09</div><h3>Compose &amp; Operations</h3><p class="small">YAML, multi-service stacks, health, Portainer last</p></a><a class="card" style="display:block;color:inherit" href="modules/10-dns-pi-hole.html">
+    <div class="task-num">Module 10</div><h3>DNS &amp; Pi-hole</h3><p class="small">Resolution path, filtering, DHCP handoff, validation</p></a><a class="card" style="display:block;color:inherit" href="modules/11-monitoring-dashboards.html">
+    <div class="task-num">Module 11</div><h3>Monitoring &amp; Dashboards</h3><p class="small">Uptime Kuma, Telegraf, InfluxDB, Grafana, Homepage</p></a><a class="card" style="display:block;color:inherit" href="modules/12-git-documentation.html">
+    <div class="task-num">Module 12</div><h3>Git &amp; Documentation</h3><p class="small">Version control, Forgejo, change records, runbooks</p></a><a class="card" style="display:block;color:inherit" href="modules/13-shell-automation-wrappers.html">
+    <div class="task-num">Module 13</div><h3>Shell Automation &amp; Wrappers</h3><p class="small">Scripts, exit codes, cron, timers, wrapper archaeology</p></a><a class="card" style="display:block;color:inherit" href="modules/14-ubuntu-fedora-break-fix-vms.html">
+    <div class="task-num">Module 14</div><h3>Ubuntu/Fedora Break-Fix VMs</h3><p class="small">VirtualBox, firewalld, SELinux, destructive labs</p></a><a class="card" style="display:block;color:inherit" href="modules/15-ansible-capstone.html">
+    <div class="task-num">Module 15</div><h3>Ansible &amp; Capstone</h3><p class="small">Idempotence, inventory, playbooks, undocumented service</p></a></div>
+<h2>Suggested pace</h2>
+<table><thead><tr><th>Stage</th><th>Modules</th><th>Outcome</th></tr></thead><tbody>
+<tr><td>Foundation</td><td>00–04</td><td>Comfortable on Linux, self-service research, permissions and reliable SSH administration.</td></tr>
+<tr><td>Operator</td><td>05–07</td><td>Can localize network/service/storage failures and use systemd/journald as evidence.</td></tr>
+<tr><td>Homelab builder</td><td>08–12</td><td>Docker/Compose, Pi-hole, TIG/Uptime/Homepage, Git and documentation.</td></tr>
+<tr><td>Break/fix admin</td><td>13–14</td><td>Can read wrappers, schedule work, diagnose Ubuntu/Fedora failures, SELinux and firewalld.</td></tr>
+<tr><td>Automation/capstone</td><td>15</td><td>Can express known state with Ansible and reverse-engineer an undocumented service.</td></tr>
+</tbody></table>
+<div class="callout warn"><strong>Do not speedrun the stack.</strong> The Pi may eventually run many services, but each one is introduced only after its underlying concepts. Portainer and Homepage are intentionally late. Pi-hole follows DNS. Ansible follows manual administration.</div>
+<h2>End state</h2><ul>
+<li>Administers the Pi from Windows using SSH keys and Remote SSH.</li>
+<li>Understands Linux filesystem, identity, permissions, processes, services, logs, packages and storage.</li>
+<li>Troubleshoots from link/address/route/DNS/socket/process/service/application instead of random changes.</li>
+<li>Runs Docker/Compose without needing Portainer, then uses Portainer as a convenience.</li>
+<li>Runs Pi-hole for household DNS filtering and can prove clients are using it.</li>
+<li>Understands Uptime Kuma versus TIG telemetry; builds useful Grafana panels.</li>
+<li>Uses Git and a runbook habit so configuration and decisions are recoverable.</li>
+<li>Breaks and repairs Ubuntu/Fedora VMs, including firewalld and SELinux scenarios.</li>
+<li>Uses Ansible idempotently only after understanding the manual procedure.</li>
+<li>Can dismantle an undocumented wrapper into its underlying process/service/config/network/logging chain.</li>
+</ul>
+</div></main></div><script src="assets/site.js"></script></body></html>

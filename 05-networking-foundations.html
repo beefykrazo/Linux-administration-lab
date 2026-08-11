@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>05 — Networking Foundations | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-05"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav current" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 05</div><h1>Networking Foundations</h1><p class="subtitle">IP, CIDR, routing, DNS, sockets, packet troubleshooting</p>
+    <div class="pills"><span class="pill">TCP/IP</span><span class="pill">DNS</span><span class="pill">Routes</span><span class="pill">Wireshark</span></div></header>
+    
+<h2>The sysadmin network model</h2>
+<div class="arch">link → interface → address/prefix → local route → gateway → route → DNS → TCP/UDP socket → application</div>
+<p>When something 'has no internet,' locate the failing layer instead of changing DNS, firewall and routes at the same time.</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m05-1"> Can explain IP address, prefix/CIDR, gateway and route.</label></li><li><label><input type="checkbox" data-progress="m05-2"> Can distinguish MAC/ARP from IP/routing.</label></li><li><label><input type="checkbox" data-progress="m05-3"> Can distinguish DNS failure from general connectivity failure.</label></li><li><label><input type="checkbox" data-progress="m05-4"> Can identify listening TCP/UDP sockets.</label></li><li><label><input type="checkbox" data-progress="m05-5"> Can capture a small packet trace and interpret source/destination/ports.</label></li><li><label><input type="checkbox" data-progress="m05-6"> Can explain NAT and stateful firewalling at a conceptual level.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 05.1</div><h3>Build a network identity sheet</h3></div><span class="tag">Interfaces</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Servers often have multiple interfaces, addresses and routes. 'The server IP' may be an oversimplification.</div>
+    <div class="box"><strong>Your challenge</strong>Record the Pi's interface names, MAC addresses, IPv4/IPv6 addresses, prefixes, default route and DNS resolver configuration.</div>
+    <div class="box"><strong>Success looks like</strong>You can explain which interface a packet to the internet would use and why.</div><div class="box"><strong>Explain it back</strong>Which of these facts came from DHCP, which are local interface properties, and which are routing decisions?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research iproute2 concepts: address, link and route.</li><li>Read the resolver configuration used by your distro; determine whether a local stub resolver is involved.</li></ul><details class="hint"><summary>Need a hint?</summary>Do not change the configuration yet. This is observation only.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>ip link
+ip address
+ip route
+ip -6 route
+cat /etc/resolv.conf</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 05.2</div><h3>Separate IP, DNS and HTTP</h3></div><span class="tag">Troubleshooting ladder</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A name-resolution failure feels like 'the internet is down' to users.</div>
+    <div class="box"><strong>Your challenge</strong>Create a three-step test that proves: local stack works, remote IP connectivity works, DNS resolution works, and HTTP works.</div>
+    <div class="box"><strong>Success looks like</strong>You can classify a simulated failure by layer before proposing a fix.</div><div class="box"><strong>Explain it back</strong>Why is 'ping Google' a poor complete network test?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research loopback, ICMP, DNS queries and HTTP HEAD requests.</li><li>Understand that ICMP may be filtered, so one failed ping is not definitive.</li></ul><details class="hint"><summary>Need a hint?</summary>Use more than one signal. A successful HTTPS request can prove connectivity even when ping is blocked.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>ping -c 2 127.0.0.1
+ping -c 2 1.1.1.1
+getent hosts example.com
+dig example.com
+curl -I https://example.com</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 05.3</div><h3>Find the listener</h3></div><span class="tag">Sockets</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A client reaches a service through a socket. A firewall cannot make an application listen, and a listening application can still be blocked by a firewall.</div>
+    <div class="box"><strong>Your challenge</strong>Identify every TCP listener on the Pi and choose one to map back to its process.</div>
+    <div class="box"><strong>Success looks like</strong>You can give local address, port, protocol, process and PID for one service.</div><div class="box"><strong>Explain it back</strong>How can 'service is running' and 'remote client cannot connect' both be true?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read ss documentation about listening sockets and process display.</li><li>Compare binding to 127.0.0.1, 0.0.0.0 and a specific LAN address.</li></ul><details class="hint"><summary>Need a hint?</summary>An application bound only to loopback is intentionally unreachable from another machine.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>sudo ss -lntup
+sudo lsof -nP -iTCP -sTCP:LISTEN</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 05.4</div><h3>Read packets, don't guess</h3></div><span class="tag">Wireshark/tcpdump</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Packet capture can show whether a request arrived, whether a response left, and whether retransmission or DNS is involved.</div>
+    <div class="box"><strong>Your challenge</strong>Capture only a small, harmless DNS or HTTP test from your own lab and inspect it in Wireshark.</div>
+    <div class="box"><strong>Success looks like</strong>You can identify client/server addresses and transport/application protocols without capturing unrelated household traffic.</div><div class="box"><strong>Explain it back</strong>At what point is packet capture more useful than application logs?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read tcpdump capture-filter syntax and Wireshark display-filter basics.</li><li>Keep captures scoped to your own test host and traffic.</li></ul><details class="hint"><summary>Need a hint?</summary>Capture filters reduce what is collected; display filters reduce what is shown.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>sudo tcpdump -ni any -c 20 port 53
+sudo tcpdump -ni eth0 -w ~/lab-dns.pcap port 53</code></pre></details></section>
+    <nav class="footer-nav"><a href="04-ssh-remote-administration.html">← 04 — SSH &amp; Remote Administration</a><a href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

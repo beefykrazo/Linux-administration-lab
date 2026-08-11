@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>12 — Git &amp; Documentation | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-12"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav current" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 12</div><h1>Git &amp; Documentation</h1><p class="subtitle">Version control, Forgejo, change records, runbooks</p>
+    <div class="pills"><span class="pill">Linux administration</span><span class="pill">Investigation</span><span class="pill">Break/fix</span></div></header>
+    
+<h2>Version control is operational safety</h2>
+<p>Configuration, Compose files, scripts and runbooks should have history. Git lets you inspect changes before and after an incident instead of asking 'who touched this?'</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m12-1"> Can explain modified, staged and committed states.</label></li><li><label><input type="checkbox" data-progress="m12-2"> Can create a repository and read diffs before committing.</label></li><li><label><input type="checkbox" data-progress="m12-3"> Can inspect history and restore a previous known-good configuration safely.</label></li><li><label><input type="checkbox" data-progress="m12-4"> Forgejo/Gitea-style service is running or intentionally deferred for resource reasons.</label></li><li><label><input type="checkbox" data-progress="m12-5"> Every lab service has a short README/runbook.</label></li><li><label><input type="checkbox" data-progress="m12-6"> Can describe a one-change change-control loop.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 12.1</div><h3>Put lab configuration under Git</h3></div><span class="tag">Version control</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Operational text files deserve reviewable history.</div>
+    <div class="box"><strong>Your challenge</strong>Create a repository for sanitized lab notes and Compose/config examples. Make a baseline commit, change one value, inspect the diff, then commit with a meaningful message.</div>
+    <div class="box"><strong>Success looks like</strong>You can show the exact line changed and the history explaining why.</div><div class="box"><strong>Explain it back</strong>Why should 'fix stuff' be rejected as a commit message?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Pro Git: three states, basic repository workflow, diff and log.</li><li>Never commit passwords, tokens, private keys or real work-sensitive data.</li></ul><details class="hint"><summary>Need a hint?</summary>Use .gitignore and placeholders for secrets. Git history remembers deleted secrets too.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>git init
+git status
+git add README.md
+git diff --staged
+git commit -m &quot;Document initial lab state&quot;
+git log --oneline --decorate --graph</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 12.2</div><h3>Host Forgejo after understanding Git</h3></div><span class="tag">Self-hosting</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A local Git service is a useful lab application, but the Git CLI remains the fundamental skill.</div>
+    <div class="box"><strong>Your challenge</strong>Deploy Forgejo using its current Docker documentation. Create a repository and push your sanitized lab notes/config.</div>
+    <div class="box"><strong>Success looks like</strong>You can clone the repository into a clean directory and recover the documentation without relying on the Forgejo web editor.</div><div class="box"><strong>Explain it back</strong>If Forgejo vanished, what copies of your repository would still exist?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Forgejo's current Docker installation docs.</li><li>Review backup requirements for Forgejo application data before making it important.</li></ul><details class="hint"><summary>Need a hint?</summary>The hosted service is a remote repository, not a substitute for understanding local Git.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>git remote -v
+git push -u origin main
+git clone YOUR_LAB_REPOSITORY_URL test-clone</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 12.3</div><h3>Write a runbook somebody else can use</h3></div><span class="tag">Documentation</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Poor documentation is part of the situation you are trying to escape.</div>
+    <div class="box"><strong>Your challenge</strong>For one real lab service, write purpose, architecture, dependencies, ports, config locations, startup mechanism, data/backup locations, normal-state checks, troubleshooting ladder and rollback.</div>
+    <div class="box"><strong>Success looks like</strong>A different person can operate the service without asking you where everything lives.</div><div class="box"><strong>Explain it back</strong>Would your documentation still help six months after the exact UI changes?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Open the course Documentation Template reference page.</li><li>Use screenshots sparingly; prefer searchable text and exact paths/settings with sensitive values removed.</li></ul><details class="hint"><summary>Need a hint?</summary>Document decisions and why, not only installation steps.</details></section>
+    <nav class="footer-nav"><a href="11-monitoring-dashboards.html">← 11 — Monitoring &amp; Dashboards</a><a href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

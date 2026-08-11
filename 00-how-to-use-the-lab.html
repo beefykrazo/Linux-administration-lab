@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>00 — How to Use the Lab | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-00"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav current" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 00</div><h1>How to Use the Lab</h1><p class="subtitle">Mindset, architecture, workstation setup</p>
+    <div class="pills"><span class="pill">Learning method</span><span class="pill">Pi 4</span><span class="pill">Windows</span><span class="pill">VirtualBox</span></div></header>
+    
+<div class="callout blue"><strong>The course rule:</strong> GUI last. Understand the thing underneath first.</div>
+<div class="arch">wrapper / GUI
+      ↓
+command or executable
+      ↓
+process
+      ↓
+systemd unit or container
+      ↓
+configuration + environment
+      ↓
+socket / port
+      ↓
+logs + dependencies</div>
+<h2>The three-machine lab</h2>
+<div class="grid">
+ <div class="card"><h3>Pi 4 8GB — persistent server</h3><p>This is the machine he operates carefully. It becomes the long-lived home server: SSH, Pi-hole, Docker, monitoring, dashboard, Git service, and later Ansible target.</p></div>
+ <div class="card"><h3>Windows PC — admin workstation</h3><p>Windows Terminal, OpenSSH, VS Code Remote SSH, Git, Wireshark, browser, and VirtualBox. This is where he observes and administers rather than hiding Linux behind a GUI.</p></div>
+ <div class="card"><h3>Linux VM — the victim</h3><p>Ubuntu Server first, Fedora second. Snapshot it, break it, diagnose it, restore it, and repeat. Nothing in this VM is precious.</p></div>
+</div>
+<div class="callout warn"><strong>Recommended Pi storage:</strong> start on a microSD card if that is what you have, but move container data and time-series monitoring workloads to a USB 3 SSD before treating the Pi as persistent infrastructure. Monitoring databases write frequently.</div>
+<h2>How every lesson works</h2>
+<ol>
+<li><strong>Concept:</strong> build the mental model.</li>
+<li><strong>Investigate:</strong> inspect the current system before changing it.</li>
+<li><strong>Research:</strong> use manuals and official docs; form a hypothesis.</li>
+<li><strong>Experiment:</strong> change one thing.</li>
+<li><strong>Break/fix:</strong> create or diagnose a controlled failure.</li>
+<li><strong>Explain:</strong> write down what happened in your own words.</li>
+<li><strong>Reveal commands:</strong> example commands are hidden until needed.</li>
+</ol>
+<h2>Initial workstation and hardware checklist</h2>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m00-1"> Pi 4 8GB, proper power supply, Ethernet cable, and boot media are ready.</label></li><li><label><input type="checkbox" data-progress="m00-2"> Windows Terminal and built-in OpenSSH client are available.</label></li><li><label><input type="checkbox" data-progress="m00-3"> VS Code and the Remote - SSH extension are installed.</label></li><li><label><input type="checkbox" data-progress="m00-4"> Git for Windows is installed.</label></li><li><label><input type="checkbox" data-progress="m00-5"> Wireshark is installed.</label></li><li><label><input type="checkbox" data-progress="m00-6"> VirtualBox is installed.</label></li><li><label><input type="checkbox" data-progress="m00-7"> A USB 3 SSD is available or planned for the Pi.</label></li><li><label><input type="checkbox" data-progress="m00-8"> A personal lab notebook or repository has been created.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 00.1</div><h3>Write the operating rule</h3></div><span class="tag">Mindset</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Your friend's problem is not lack of access to GUIs; it is lack of a repeatable way to discover undocumented systems.</div>
+    <div class="box"><strong>Your challenge</strong>Create a one-page note describing the discovery chain above and the order you will investigate a mystery service.</div>
+    <div class="box"><strong>Success looks like</strong>You can explain how you would move from a friendly wrapper to the real service and its logs without changing anything.</div><div class="box"><strong>Explain it back</strong>How would you have figured this out if nobody told you which command to type?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Search: “Linux inspect process service systemd logs”</li><li>Read the systemctl and journalctl manual introductions.</li></ul><details class="hint"><summary>Need a hint?</summary>Start with observation: process, listener, unit/container, config, logs, dependencies. Do not begin by restarting things.</details></section>
+    <nav class="footer-nav"><a href="../index.html">← Course Home</a><a href="01-linux-mental-model.html">01 — Linux Mental Model →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>13 — Shell Automation &amp; Wrappers | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-13"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav current" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 13</div><h1>Shell Automation &amp; Wrappers</h1><p class="subtitle">Scripts, exit codes, cron, timers, wrapper archaeology</p>
+    <div class="pills"><span class="pill">Linux administration</span><span class="pill">Investigation</span><span class="pill">Break/fix</span></div></header>
+    
+<h2>Automation should expose logic, not hide it</h2>
+<p>Start with tiny shell scripts, learn exit status and logging, then study scheduling. Finally, dissect wrappers—the exact problem your friend encounters at work.</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m13-1"> Can explain shebang, variables, quoting, arguments and exit codes.</label></li><li><label><input type="checkbox" data-progress="m13-2"> Can write a small health-check script.</label></li><li><label><input type="checkbox" data-progress="m13-3"> Can compare cron and systemd timers.</label></li><li><label><input type="checkbox" data-progress="m13-4"> Can inspect a shell wrapper safely before running it.</label></li><li><label><input type="checkbox" data-progress="m13-5"> Can trace a wrapper to the command/service it controls.</label></li><li><label><input type="checkbox" data-progress="m13-6"> Can add useful logging and failure behavior to a lab script.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 13.1</div><h3>Write a five-minute health check</h3></div><span class="tag">Scripting</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Small scripts teach control flow without burying the learner in a programming project.</div>
+    <div class="box"><strong>Your challenge</strong>Write a script that checks one HTTP endpoint and exits success/failure clearly. It should print useful context and never contain credentials.</div>
+    <div class="box"><strong>Success looks like</strong>Another tool can rely on the exit status, and a human can understand the output.</div><div class="box"><strong>Explain it back</strong>Why is preserving the original failure exit code useful?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Bash quoting and conditional expression basics.</li><li>Read curl's options for failing on HTTP error and controlling output.</li></ul><details class="hint"><summary>Need a hint?</summary>Treat machine-readable success and human-readable diagnostics as two outputs you design intentionally.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>cat &gt; ~/lab-health.sh &lt;&lt;&#x27;EOF&#x27;
+#!/usr/bin/env bash
+set -u
+url=&quot;${1:-http://127.0.0.1:3001}&quot;
+if curl --fail --silent --show-error --max-time 5 &quot;$url&quot; &gt;/dev/null; then
+  printf &#x27;OK: %s\n&#x27; &quot;$url&quot;
+  exit 0
+else
+  rc=$?
+  printf &#x27;FAIL: %s (curl rc=%s)\n&#x27; &quot;$url&quot; &quot;$rc&quot; &gt;&amp;2
+  exit &quot;$rc&quot;
+fi
+EOF
+chmod +x ~/lab-health.sh
+~/lab-health.sh</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 13.2</div><h3>Cron versus systemd timer</h3></div><span class="tag">Scheduling</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>You will encounter both. systemd timers integrate naturally with units and journals; cron remains widespread.</div>
+    <div class="box"><strong>Your challenge</strong>Schedule a harmless timestamp-writing task using one mechanism, then implement the same idea using the other. Compare discoverability and logs.</div>
+    <div class="box"><strong>Success looks like</strong>You can answer 'what schedules this?' and 'where did its output go?' for both.</div><div class="box"><strong>Explain it back</strong>Which mechanism would be easier for an unfamiliar admin to discover?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read crontab manual plus systemd.timer documentation.</li><li>Use a disposable lab file rather than a production maintenance job.</li></ul><details class="hint"><summary>Need a hint?</summary>Systemd timer plus service units are more verbose but easier to interrogate centrally.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>crontab -l
+systemctl list-timers --all
+systemctl cat YOUR-LAB.timer
+journalctl -u YOUR-LAB.service</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 13.3</div><h3>Wrapper archaeology</h3></div><span class="tag">Job simulation</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A wrapper may be useful, but it must not become a magical boundary.</div>
+    <div class="box"><strong>Your challenge</strong>Given a harmless wrapper named something like lab-appctl, do not execute it first. Read it. Identify external commands, config paths, environment variables, error handling and the real service it controls.</div>
+    <div class="box"><strong>Success looks like</strong>You can draw wrapper → command → supervisor → process → logs and reproduce a read-only status check without the wrapper.</div><div class="box"><strong>Explain it back</strong>What value does the wrapper add, and what knowledge does it accidentally hide?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research shell tracing and static reading techniques.</li><li>If it is a binary wrapper, inspect file type, strings cautiously, package/source provenance and process execution in a sandbox.</li></ul><details class="hint"><summary>Need a hint?</summary>Read before tracing. Tracing an unsafe script can still execute unsafe actions.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>file ./lab-appctl
+sed -n &#x27;1,220p&#x27; ./lab-appctl
+grep -nE &#x27;systemctl|docker|compose|exec|source|\. &#x27; ./lab-appctl
+bash -n ./lab-appctl
+# Only in the disposable VM after reviewing it:
+bash -x ./lab-appctl status</code></pre></details></section>
+    <nav class="footer-nav"><a href="12-git-documentation.html">← 12 — Git &amp; Documentation</a><a href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

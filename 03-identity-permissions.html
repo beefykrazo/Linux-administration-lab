@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>03 — Identity &amp; Permissions | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-03"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav current" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 03</div><h1>Identity &amp; Permissions</h1><p class="subtitle">Users, groups, sudo, ownership, permissions</p>
+    <div class="pills"><span class="pill">Linux administration</span><span class="pill">Investigation</span><span class="pill">Break/fix</span></div></header>
+    
+<h2>Identity is part of every filesystem and service problem</h2>
+<p>A process runs as a user, users belong to groups, files have owners and mode bits, and privileged operations should be deliberate. Permission troubleshooting is not 'make it 777 until it works.'</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m03-1"> Can explain UID, GID, primary and supplementary groups.</label></li><li><label><input type="checkbox" data-progress="m03-2"> Can read rwx permission bits for owner/group/other.</label></li><li><label><input type="checkbox" data-progress="m03-3"> Can distinguish sudo from logging in as root.</label></li><li><label><input type="checkbox" data-progress="m03-4"> Can explain why chmod 777 is usually a bad fix.</label></li><li><label><input type="checkbox" data-progress="m03-5"> Can identify the user a service or process runs as.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 03.1</div><h3>Permission detective</h3></div><span class="tag">Ownership</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Many service failures are really ownership or access failures.</div>
+    <div class="box"><strong>Your challenge</strong>Create a harmless lab directory and several files with different permissions. Predict who can read/write/execute before testing.</div>
+    <div class="box"><strong>Success looks like</strong>Your predictions match the observed behavior and you can explain every mode bit.</div><div class="box"><strong>Explain it back</strong>Why can a file be readable but still unreachable because of a parent directory?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research Linux file owner/group/other mode bits.</li><li>Understand directory execute permission separately from file execute permission.</li></ul><details class="hint"><summary>Need a hint?</summary>Directory 'x' means traverse/search, not 'run the directory.'</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>mkdir -p ~/permission-lab
+touch ~/permission-lab/demo.txt
+ls -ld ~/permission-lab ~/permission-lab/demo.txt
+stat ~/permission-lab/demo.txt
+chmod 640 ~/permission-lab/demo.txt
+ls -l ~/permission-lab/demo.txt</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 03.2</div><h3>Trace privilege</h3></div><span class="tag">sudo</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Running everything as root hides permission mistakes and raises the blast radius.</div>
+    <div class="box"><strong>Your challenge</strong>Find which groups your account belongs to and inspect the policy that grants administrative access without changing it.</div>
+    <div class="box"><strong>Success looks like</strong>You can explain what happens when sudo runs a single command as another user.</div><div class="box"><strong>Explain it back</strong>Why is a service account often better than running a daemon as root?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read sudo's manual overview and the distro's sudo-group conventions.</li><li>Do not edit sudoers directly in this exercise.</li></ul><details class="hint"><summary>Need a hint?</summary>Look for the administrative group and distinguish policy from authentication.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>id
+groups
+sudo -l</code></pre></details></section>
+    <nav class="footer-nav"><a href="02-shell-documentation.html">← 02 — Shell &amp; Documentation</a><a href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

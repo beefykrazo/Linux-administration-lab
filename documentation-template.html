@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentation &amp; Runbook Template | Linux Sysadmin Apprentice Lab</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body><div class="layout"><aside class="sidebar"><div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Reference</div>
+<a class="nav" href="../index.html">Course Home</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="documentation-template.html">Documentation Template</a>
+<a class="nav" href="research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a>
+</aside>
+<main class="main"><div class="page"><header class="hero"><div class="eyebrow">Reference</div><h1>Documentation &amp; Runbook Template</h1></header>
+<p>Copy this structure into the Git repository for every persistent service. Keep secrets and sensitive work data out of public repositories.</p>
+<div class="card"><h2>Service Runbook Template</h2>
+<ol>
+<li><strong>Purpose:</strong> What problem does this service solve?</li>
+<li><strong>Owner / audience:</strong> Who depends on it?</li>
+<li><strong>Architecture:</strong> Client → frontend → backend → storage/dependencies.</li>
+<li><strong>Host:</strong> Which machine/VM/container host? OS/architecture if relevant.</li>
+<li><strong>Supervisor:</strong> systemd unit, Docker Compose project, Kubernetes workload, scheduled task, etc.</li>
+<li><strong>Identity:</strong> Which user/service account runs it?</li>
+<li><strong>Network:</strong> Listening addresses/ports, DNS names, upstream dependencies, firewall requirements.</li>
+<li><strong>Configuration:</strong> Exact file/directory locations; how changes are validated and applied.</li>
+<li><strong>Persistent data:</strong> Volumes, bind mounts, database locations.</li>
+<li><strong>Secrets:</strong> Where secrets are obtained/stored—not their literal values.</li>
+<li><strong>Normal state:</strong> What should health/status/logs look like?</li>
+<li><strong>Start/stop/reload:</strong> Correct supervisor-level operation.</li>
+<li><strong>Logs:</strong> Where/how to query them and useful filters.</li>
+<li><strong>Monitoring:</strong> Availability checks and key performance indicators.</li>
+<li><strong>Backup:</strong> What is backed up, where, how often, retention.</li>
+<li><strong>Restore:</strong> Tested restore sequence and last test date.</li>
+<li><strong>Dependencies:</strong> DNS, database, APIs, mounts, certificates, other services.</li>
+<li><strong>Change procedure:</strong> Pre-check → backup → diff → change → validation → rollback decision.</li>
+<li><strong>Rollback:</strong> How to return to known-good state.</li>
+<li><strong>Troubleshooting:</strong> Known symptoms, evidence and likely failing layers.</li>
+<li><strong>History / decisions:</strong> Why unusual choices or wrappers exist.</li>
+</ol></div>
+<div class="callout good"><strong>Quality test:</strong> Could another admin rebuild and safely operate the service if you were unavailable?</div>
+</div></main></div></body></html>

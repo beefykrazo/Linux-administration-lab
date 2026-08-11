@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>10 — DNS &amp; Pi-hole | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-10"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav current" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 10</div><h1>DNS &amp; Pi-hole</h1><p class="subtitle">Resolution path, filtering, DHCP handoff, validation</p>
+    <div class="pills"><span class="pill">DNS</span><span class="pill">Pi-hole</span><span class="pill">DHCP</span><span class="pill">Ad blocking</span></div></header>
+    
+<h2>DNS before Pi-hole</h2>
+<div class="arch">client → configured DNS resolver → recursive resolution / upstream → authoritative data
+                 ↓
+              cache + policy
+                 ↓
+              answer or block</div>
+<p>Pi-hole is a DNS sinkhole. It can block requests for known unwanted domains across the network, but DNS filtering cannot reliably remove every ad—especially content and ads served from the same first-party domains.</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m10-1"> Can explain A/AAAA/CNAME/PTR, resolver, authoritative server, cache and TTL.</label></li><li><label><input type="checkbox" data-progress="m10-2"> Can identify what DNS server a client is actually using.</label></li><li><label><input type="checkbox" data-progress="m10-3"> Can perform a direct query to a chosen resolver.</label></li><li><label><input type="checkbox" data-progress="m10-4"> Can explain why IP connectivity may work while names fail.</label></li><li><label><input type="checkbox" data-progress="m10-5"> Pi-hole resolves and filters for one test client before router-wide rollout.</label></li><li><label><input type="checkbox" data-progress="m10-6"> Can verify router/DHCP clients are actually receiving Pi-hole DNS.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 10.1</div><h3>Trace one DNS lookup</h3></div><span class="tag">Name resolution</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Installing Pi-hole before understanding DNS creates a black box that can break the whole household.</div>
+    <div class="box"><strong>Your challenge</strong>Resolve a test name through the normal client resolver, then query a known resolver directly. Compare answers and TTLs.</div>
+    <div class="box"><strong>Success looks like</strong>You can explain who you asked and what record type came back.</div><div class="box"><strong>Explain it back</strong>How does cache change what you observe on two repeated lookups?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Pi-hole's overview of DNS sinkholing plus dig's manual.</li><li>Research recursive resolver, authoritative server and TTL.</li></ul><details class="hint"><summary>Need a hint?</summary>Use a harmless public test domain. Never assume /etc/resolv.conf alone tells the entire story if a local resolver service is present.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>getent hosts example.com
+dig example.com A
+dig @1.1.1.1 example.com A
++trace is optional and generates more DNS traffic; understand it before using it.</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 10.2</div><h3>Deploy Pi-hole as infrastructure</h3></div><span class="tag">DNS service</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Pi-hole is a useful production-like native service and a direct reward for learning DNS.</div>
+    <div class="box"><strong>Your challenge</strong>Give the Pi a stable LAN identity, follow current Pi-hole installation guidance, choose upstream resolvers deliberately, and point exactly one Windows test client at it before changing router DHCP.</div>
+    <div class="box"><strong>Success looks like</strong>The test client appears in the Pi-hole query log; normal DNS works; a known block-test domain is handled as expected.</div><div class="box"><strong>Explain it back</strong>What would your rollback be if family devices suddenly could not resolve names?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Pi-hole's current basic installation docs and networking requirements.</li><li>Review the installer approach rather than piping unknown scripts blindly; Pi-hole documents alternatives for users who want to inspect code first.</li></ul><details class="hint"><summary>Need a hint?</summary>Keep a fallback DNS plan and console/SSH access before changing network-wide DHCP options.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># Validation examples after installation:
+sudo ss -lntup | grep &#x27;:53 &#x27;
+dig @PI_IP_ADDRESS example.com
+systemctl status pihole-FTL</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 10.3</div><h3>Roll out through DHCP, then prove it</h3></div><span class="tag">Network change</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A DNS server is only useful if clients actually use it. Browser secure DNS, VPNs and hard-coded resolvers can bypass DHCP-provided DNS.</div>
+    <div class="box"><strong>Your challenge</strong>Change your home router/DHCP DNS setting only after the single-client test. Renew a client lease and verify the assigned resolver and Pi-hole query log.</div>
+    <div class="box"><strong>Success looks like</strong>At least two different devices demonstrably query Pi-hole, and internet access remains functional.</div><div class="box"><strong>Explain it back</strong>Why can one browser appear to bypass Pi-hole while other applications on the same PC use it?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research how your specific home router advertises DNS via DHCP.</li><li>Learn how the Windows client displays DNS server assignments and flushes/reacquires configuration.</li></ul><details class="hint"><summary>Need a hint?</summary>Do not make Pi-hole the DHCP server unless you specifically want that separate learning exercise.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># Windows examples
+ipconfig /all
+ipconfig /flushdns
+ipconfig /release
+ipconfig /renew
+nslookup example.com</code></pre></details></section>
+    <nav class="footer-nav"><a href="09-compose-operations.html">← 09 — Compose &amp; Operations</a><a href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

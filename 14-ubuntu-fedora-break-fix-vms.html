@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>14 — Ubuntu/Fedora Break-Fix VMs | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-14"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav current" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 14</div><h1>Ubuntu/Fedora Break-Fix VMs</h1><p class="subtitle">VirtualBox, firewalld, SELinux, destructive labs</p>
+    <div class="pills"><span class="pill">Ubuntu</span><span class="pill">Fedora</span><span class="pill">SELinux</span><span class="pill">firewalld</span></div></header>
+    
+<h2>The VM exists so failure becomes practice, not fear</h2>
+<div class="callout good"><strong>Pi = operate it. VM = abuse it.</strong> Take a clean snapshot before each destructive lab and restore afterward.</div>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m14-1"> Ubuntu Server VM installed and reachable by SSH.</label></li><li><label><input type="checkbox" data-progress="m14-2"> Clean snapshot created and successfully restored.</label></li><li><label><input type="checkbox" data-progress="m14-3"> Fedora VM installed and reachable by SSH.</label></li><li><label><input type="checkbox" data-progress="m14-4"> Can explain apt versus dnf at a conceptual level.</label></li><li><label><input type="checkbox" data-progress="m14-5"> Can inspect firewalld state/rules on Fedora.</label></li><li><label><input type="checkbox" data-progress="m14-6"> Can diagnose an SELinux denial without disabling SELinux.</label></li><li><label><input type="checkbox" data-progress="m14-7"> Completed at least five break/fix scenarios.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 14.1</div><h3>Build two disposable Linux families</h3></div><span class="tag">Virtualization</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Ubuntu/Debian and Fedora/RHEL-family systems differ in package tooling, firewall defaults and SELinux exposure, but the core Linux mental model carries over.</div>
+    <div class="box"><strong>Your challenge</strong>Create Ubuntu Server and Fedora Server VMs. Give each a simple network path from Windows, enable SSH during install/setup, update them, then snapshot a known-good baseline.</div>
+    <div class="box"><strong>Success looks like</strong>You can revert the snapshot and prove the VM returns to the baseline state.</div><div class="box"><strong>Explain it back</strong>How is a hypervisor snapshot different from an application backup?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read current VirtualBox manual sections on networking and snapshots.</li><li>Read Ubuntu/Fedora install documentation for the versions you choose.</li></ul><details class="hint"><summary>Need a hint?</summary>NAT is easy for outbound connectivity; bridged or host-only designs change reachability. Understand the selected mode instead of clicking randomly.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># Inside each VM after installation:
+cat /etc/os-release
+ip address
+ip route
+systemctl status sshd 2&gt;/dev/null || systemctl status ssh</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 14.2</div><h3>Break/fix gauntlet</h3></div><span class="tag">Diagnostics</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Deliberate faults turn troubleshooting into a practiced sequence.</div>
+    <div class="box"><strong>Your challenge</strong>Complete at least five scenarios: occupied port, bad service config, wrong file permission, full lab filesystem, broken DNS, firewall block, invalid YAML, container crash loop, wrong SSH key permissions.</div>
+    <div class="box"><strong>Success looks like</strong>For every scenario: symptom → evidence → failing layer → hypothesis → one change → validation → short documentation.</div><div class="box"><strong>Explain it back</strong>Which failures looked similar from the user's perspective but occurred at completely different layers?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Use the course Troubleshooting Ladder reference.</li><li>Do not fix the same scenario by restoring the snapshot until you have diagnosed it.</li></ul><details class="hint"><summary>Need a hint?</summary>Your first action should usually be observation, not reboot.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># Example evidence commands vary by scenario:
+systemctl --failed
+journalctl -p warning..alert -b
+ss -lntup
+df -hT
+ip route
+getent hosts example.com</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 14.3</div><h3>SELinux: diagnose, don't disable</h3></div><span class="tag">Fedora</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>SELinux denials are evidence. Disabling enforcement may hide the real labeling or policy problem.</div>
+    <div class="box"><strong>Your challenge</strong>Create a safe lab scenario where an application is blocked by SELinux, then identify the denial and correct the underlying context/policy using Fedora documentation.</div>
+    <div class="box"><strong>Success looks like</strong>SELinux remains enforcing at the end and the application works for the intended reason.</div><div class="box"><strong>Explain it back</strong>What evidence would justify concluding SELinux is actually involved?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Fedora's SELinux getting-started and troubleshooting docs.</li><li>Inspect audit messages and file contexts; avoid a blanket permissive-mode 'fix'.</li></ul><details class="hint"><summary>Need a hint?</summary>Temporary permissive mode can be a diagnostic experiment, but it is not the desired end state.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>getenforce
+sestatus
+ls -Z /path/to/lab/file
+sudo ausearch -m AVC,USER_AVC -ts recent</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 14.4</div><h3>firewalld as one layer</h3></div><span class="tag">Fedora networking</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Firewall troubleshooting should not replace checking whether a service is listening.</div>
+    <div class="box"><strong>Your challenge</strong>Run a test web service, prove it listens locally, then intentionally make it unreachable through firewall policy. Diagnose and restore only the required access.</div>
+    <div class="box"><strong>Success looks like</strong>You can separate listener state from firewall policy and describe the selected zone/service/port.</div><div class="box"><strong>Explain it back</strong>Why is opening a port useless if nothing is listening?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Fedora's firewalld quick docs.</li><li>Research zones and runtime versus permanent rules.</li></ul><details class="hint"><summary>Need a hint?</summary>Verify the application locally before blaming the firewall.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --list-all
+sudo ss -lntup</code></pre></details></section>
+    <nav class="footer-nav"><a href="13-shell-automation-wrappers.html">← 13 — Shell Automation &amp; Wrappers</a><a href="15-ansible-capstone.html">15 — Ansible &amp; Capstone →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

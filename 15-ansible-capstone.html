@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>15 — Ansible &amp; Capstone | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-15"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav current" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 15</div><h1>Ansible &amp; Capstone</h1><p class="subtitle">Idempotence, inventory, playbooks, undocumented service</p>
+    <div class="pills"><span class="pill">Ansible</span><span class="pill">Idempotence</span><span class="pill">Capstone</span><span class="pill">Runbook</span></div></header>
+    
+<h2>Automation comes after understanding</h2>
+<p>Ansible should make a known manual procedure reproducible. The final capstone combines Linux, networking, systemd, Docker, Git, documentation and wrapper archaeology.</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m15-1"> Can explain control node, managed node, inventory, module/task and playbook.</label></li><li><label><input type="checkbox" data-progress="m15-2"> Can run an ad-hoc read-only fact or ping test.</label></li><li><label><input type="checkbox" data-progress="m15-3"> Can write an idempotent playbook for a small known configuration.</label></li><li><label><input type="checkbox" data-progress="m15-4"> Can explain what 'changed' means in an Ansible run.</label></li><li><label><input type="checkbox" data-progress="m15-5"> Can rebuild one lab component from Git/Ansible/documentation.</label></li><li><label><input type="checkbox" data-progress="m15-6"> Completed the undocumented-service capstone and produced a runbook.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 15.1</div><h3>Manual first, Ansible second</h3></div><span class="tag">Idempotence</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Automation without understanding creates faster, larger mistakes.</div>
+    <div class="box"><strong>Your challenge</strong>Choose a task you already performed manually—install a harmless package, create a user-owned directory, or deploy a small config. Write an inventory containing the Pi and one VM, then automate that known state.</div>
+    <div class="box"><strong>Success looks like</strong>First run may change state; the second run reports no unnecessary changes.</div><div class="box"><strong>Explain it back</strong>Why is an Ansible task that always runs 'shell: echo...' weaker than a purpose-built idempotent module?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Ansible's getting-started sections on inventory and playbooks.</li><li>Use modules that express desired state instead of shell commands when practical.</li></ul><details class="hint"><summary>Need a hint?</summary>The second run is the test: if the system is already correct, idempotent automation should mostly report 'ok.'</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># Example inventory check after you create inventory.ini:
+ansible all -i inventory.ini -m ping
+# Example playbook invocation:
+ansible-playbook -i inventory.ini lab-baseline.yml --check --diff
+ansible-playbook -i inventory.ini lab-baseline.yml</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 15.2</div><h3>Rebuild from source-of-truth materials</h3></div><span class="tag">Disaster recovery</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Real confidence is being able to recreate a service without tribal knowledge.</div>
+    <div class="box"><strong>Your challenge</strong>Pick one Docker service. Starting from a clean VM, use only your Git repository, runbook, backups and automation to recreate it. Do not copy the old container filesystem.</div>
+    <div class="box"><strong>Success looks like</strong>The rebuilt service passes the same health checks and contains restored persistent data where applicable.</div><div class="box"><strong>Explain it back</strong>What knowledge existed only in your head before this rebuild?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Review your own documentation first; gaps are findings, not failures.</li><li>Record every undocumented assumption you discover and fix the runbook.</li></ul><details class="hint"><summary>Need a hint?</summary>Rebuilds reveal missing dependencies, implicit secrets, ports and storage assumptions.</details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 15.3</div><h3>Final capstone — undocumented county-style service</h3></div><span class="tag">All skills</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>This is the job simulation: a senior admin gives you a custom wrapper/GUI and incomplete notes.</div>
+    <div class="box"><strong>Your challenge</strong>Investigate a prepared service named something like county-appctl. Determine: host identity, package/runtime provenance, wrapper behavior, process tree, supervisor/container, user, ports, DNS dependencies, config/environment, persistent data, logs, startup/enablement, backup/restore, health checks and safe restart procedure.</div>
+    <div class="box"><strong>Success looks like</strong>You can operate the service without the wrapper, explain what the wrapper does, fix one injected failure, and hand another admin a clean runbook.</div><div class="box"><strong>Explain it back</strong>How would you have figured this out if nobody told you?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Use evidence first. Use manuals and official docs second. Use the example commands only when stuck.</li><li>Sanitize all names/data if you publish the exercise to GitHub.</li></ul><details class="hint"><summary>Need a hint?</summary>The capstone is complete only when someone else can follow your documentation.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># There is intentionally no single recipe. Typical read-only evidence may include:
+file /path/to/county-appctl
+sed -n &#x27;1,240p&#x27; /path/to/county-appctl
+ps -eo user,pid,ppid,cmd --forest
+sudo ss -lntup
+systemctl --failed
+journalctl --since &#x27;-30 min&#x27;
+docker ps --no-trunc
+docker inspect CONTAINER</code></pre></details></section>
+    <nav class="footer-nav"><a href="14-ubuntu-fedora-break-fix-vms.html">← 14 — Ubuntu/Fedora Break-Fix VMs</a><a href="../index.html">Course Home →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

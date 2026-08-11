@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>07 — Storage &amp; Recovery | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-07"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav current" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 07</div><h1>Storage &amp; Recovery</h1><p class="subtitle">Block devices, mounts, filesystems, backup and restore</p>
+    <div class="pills"><span class="pill">Linux administration</span><span class="pill">Investigation</span><span class="pill">Break/fix</span></div></header>
+    
+<h2>Storage failures masquerade as application failures</h2>
+<p>Learn the chain: block device → partition → filesystem → mount point → directory → application data. Then learn recovery by actually restoring something.</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m07-1"> Can distinguish device, partition, filesystem and mount point.</label></li><li><label><input type="checkbox" data-progress="m07-2"> Can identify filesystem type and free space.</label></li><li><label><input type="checkbox" data-progress="m07-3"> Can explain df versus du.</label></li><li><label><input type="checkbox" data-progress="m07-4"> Can mount a USB lab disk by UUID.</label></li><li><label><input type="checkbox" data-progress="m07-5"> Can perform a backup and proven restore.</label></li><li><label><input type="checkbox" data-progress="m07-6"> Can explain why a backup is incomplete until restore is tested.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 07.1</div><h3>Map storage</h3></div><span class="tag">Filesystems</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A full or missing filesystem can break databases, logs, package installs and containers.</div>
+    <div class="box"><strong>Your challenge</strong>Map the Pi's disks, partitions, filesystem types, UUIDs, mount points, capacity and inode use.</div>
+    <div class="box"><strong>Success looks like</strong>You can point from a directory such as /var to the backing filesystem.</div><div class="box"><strong>Explain it back</strong>How can 'disk has free GB' coexist with 'no space left on device'?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research lsblk, blkid, df and mount concepts.</li><li>Learn why filesystem UUIDs are more stable than /dev/sdX names.</li></ul><details class="hint"><summary>Need a hint?</summary>Treat /etc/fstab as production configuration: inspect before editing.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>lsblk -f
+df -hT
+df -ih
+findmnt
+sudo blkid</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 07.2</div><h3>Attach a lab data disk</h3></div><span class="tag">Mounts</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Persistent services need predictable storage after reboot.</div>
+    <div class="box"><strong>Your challenge</strong>Prepare a USB SSD or spare USB storage for lab data, create a mount point, identify its UUID, and design an fstab entry. Test the mount manually before relying on boot.</div>
+    <div class="box"><strong>Success looks like</strong>The device mounts at the intended path and you can explain every fstab field you used.</div><div class="box"><strong>Explain it back</strong>Why should you test a mount manually before committing an fstab change?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read the fstab manual and your filesystem's mount options.</li><li>Use a non-critical removable device; verify its identity before formatting anything.</li></ul><details class="hint"><summary>Need a hint?</summary>Triple-check device identity before any formatting command. The example below intentionally stops short of formatting.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>lsblk -o NAME,SIZE,MODEL,SERIAL,FSTYPE,MOUNTPOINTS
+sudo blkid
+sudo mkdir -p /srv/lab-data
+findmnt --verify</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 07.3</div><h3>Restore, don't just back up</h3></div><span class="tag">Recovery</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A backup that has never been restored is an untested assumption.</div>
+    <div class="box"><strong>Your challenge</strong>Choose a small disposable service/config directory. Back it up, record checksums, deliberately delete the disposable copy, restore it, and prove the restored data matches.</div>
+    <div class="box"><strong>Success looks like</strong>Checksums or application behavior prove the restored data is correct.</div><div class="box"><strong>Explain it back</strong>Which parts of a service besides its data directory may be needed for a complete rebuild?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research rsync archive mode and checksums, or restic if you want the stretch path.</li><li>Do not use your only copy of something important for the first restore drill.</li></ul><details class="hint"><summary>Need a hint?</summary>Start with a toy directory, then repeat later with one Docker bind-mount/volume.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>mkdir -p ~/restore-lab/source ~/restore-lab/backup
+printf &#x27;restore me\n&#x27; &gt; ~/restore-lab/source/state.txt
+rsync -a ~/restore-lab/source/ ~/restore-lab/backup/
+sha256sum ~/restore-lab/source/state.txt ~/restore-lab/backup/state.txt</code></pre></details></section>
+    <nav class="footer-nav"><a href="06-processes-systemd-logs.html">← 06 — Processes, systemd &amp; Logs</a><a href="08-docker-foundations.html">08 — Docker Foundations →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

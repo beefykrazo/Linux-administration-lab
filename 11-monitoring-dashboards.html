@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>11 — Monitoring &amp; Dashboards | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-11"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav current" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 11</div><h1>Monitoring &amp; Dashboards</h1><p class="subtitle">Uptime Kuma, Telegraf, InfluxDB, Grafana, Homepage</p>
+    <div class="pills"><span class="pill">Telegraf</span><span class="pill">InfluxDB</span><span class="pill">Grafana</span><span class="pill">Uptime Kuma</span><span class="pill">Homepage</span></div></header>
+    
+<h2>Availability, telemetry and presentation are different layers</h2>
+<div class="arch">Telegraf → InfluxDB → Grafana
+   │
+   └── host metrics / sensors
+
+Uptime Kuma → availability checks
+Homepage    → navigation / service dashboard</div>
+<p>For this teaching lab, use a pinned InfluxDB 2.x image for the classic TIG workflow rather than an unpinned <code>latest</code> tag. InfluxData now identifies InfluxDB 3 Core as the latest stable generation, so version pinning also becomes an upgrade-management lesson.</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m11-1"> Can explain availability monitoring versus performance telemetry.</label></li><li><label><input type="checkbox" data-progress="m11-2"> Uptime Kuma monitors at least three endpoints.</label></li><li><label><input type="checkbox" data-progress="m11-3"> Telegraf collects Pi host metrics.</label></li><li><label><input type="checkbox" data-progress="m11-4"> InfluxDB stores those time-series metrics.</label></li><li><label><input type="checkbox" data-progress="m11-5"> Grafana visualizes CPU, memory, disk and temperature/load.</label></li><li><label><input type="checkbox" data-progress="m11-6"> Homepage links to services but is not treated as the source of truth.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 11.1</div><h3>Availability first: Uptime Kuma</h3></div><span class="tag">Monitoring</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A green process is not the same as a healthy user-facing endpoint.</div>
+    <div class="box"><strong>Your challenge</strong>Configure monitors for Pi-hole web/API access if appropriate, a public site, and one local container. Create one controlled outage and watch detection/recovery.</div>
+    <div class="box"><strong>Success looks like</strong>You can distinguish connection failure, HTTP failure and DNS failure in the monitor history.</div><div class="box"><strong>Explain it back</strong>What does Uptime Kuma tell you that CPU graphs do not?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Uptime Kuma's current documentation/wiki for monitor types.</li><li>Avoid exposing the Docker socket merely for convenience; the project warns that socket access gives powerful Docker control.</li></ul><details class="hint"><summary>Need a hint?</summary>HTTP monitoring is often enough; direct Docker socket monitoring has a larger privilege surface.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>docker compose ps
+docker compose logs --tail=100 uptime-kuma</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 11.2</div><h3>Build the TIG data path</h3></div><span class="tag">Telemetry</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Metrics only become meaningful when you know producer, transport, storage and query layers.</div>
+    <div class="box"><strong>Your challenge</strong>Install Telegraf on the Pi host, run InfluxDB in a pinned 2.x container, and connect Grafana as a separate container. Start with CPU, memory, disk, network and system inputs.</div>
+    <div class="box"><strong>Success looks like</strong>New measurements arrive at a predictable interval and Grafana can query them.</div><div class="box"><strong>Explain it back</strong>Where would you look if Grafana is up but graphs are empty?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Telegraf getting-started/configuration docs.</li><li>Read Grafana's built-in InfluxDB data source docs.</li><li>Read InfluxDB 2 installation docs and note that InfluxDB 3 is now latest; deliberately pin the learning stack.</li></ul><details class="hint"><summary>Need a hint?</summary>Keep retention modest on a Pi and store the database on SSD if available.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code># Examples for validation, not a full copy/paste deployment:
+systemctl status telegraf
+docker compose ps
+docker compose logs --tail=100 influxdb
+docker compose logs --tail=100 grafana</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 11.3</div><h3>Answer an operational question with data</h3></div><span class="tag">Grafana</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Dashboards are useful only when they answer questions.</div>
+    <div class="box"><strong>Your challenge</strong>Create a dashboard that can answer: Was the Pi CPU-bound? Was memory genuinely exhausted? Did disk utilization or temperature correlate with the incident?</div>
+    <div class="box"><strong>Success looks like</strong>You can point to a time range and make an evidence-based statement instead of 'it felt slow.'</div><div class="box"><strong>Explain it back</strong>What metric would you add if a container feels slow but host CPU and memory look fine?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Grafana Explore and dashboard fundamentals.</li><li>Research Linux load average versus CPU utilization and page cache.</li></ul><details class="hint"><summary>Need a hint?</summary>Build a few understandable panels instead of importing a giant dashboard you cannot explain.</details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 11.4</div><h3>Homepage: navigation, not control plane</h3></div><span class="tag">Dashboard</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A pretty dashboard should summarize your lab, not become the only way you know it exists.</div>
+    <div class="box"><strong>Your challenge</strong>Deploy Homepage and manually define links/descriptions for the services already built. Add Docker discovery only after reading the security implications of Docker socket access.</div>
+    <div class="box"><strong>Success looks like</strong>Every dashboard tile maps to a service whose port, storage and supervisor you can identify without Homepage.</div><div class="box"><strong>Explain it back</strong>If Homepage is down, what operational capability should you lose? Ideally almost none.</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Homepage installation and YAML configuration docs.</li><li>Review its Docker integration before mounting the Docker socket.</li></ul><details class="hint"><summary>Need a hint?</summary>Start with plain links; integration widgets are optional enrichment.</details></section>
+    <nav class="footer-nav"><a href="10-dns-pi-hole.html">← 10 — DNS &amp; Pi-hole</a><a href="12-git-documentation.html">12 — Git &amp; Documentation →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>08 — Docker Foundations | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-08"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav current" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 08</div><h1>Docker Foundations</h1><p class="subtitle">Images, containers, volumes, networks, logs</p>
+    <div class="pills"><span class="pill">Docker Engine</span><span class="pill">Volumes</span><span class="pill">Networks</span><span class="pill">CLI first</span></div></header>
+    
+<h2>Containers are processes with isolation and packaging—not magic VMs</h2>
+<p>Learn the CLI and object model before adding management GUIs. The Pi should use a 64-bit OS; current Docker guidance points 64-bit Raspberry Pi OS users to supported Debian arm64 packages.</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m08-1"> Can explain image, container, layer, registry, volume, bind mount and network.</label></li><li><label><input type="checkbox" data-progress="m08-2"> Can run, inspect, stop and remove a container from CLI.</label></li><li><label><input type="checkbox" data-progress="m08-3"> Can explain port publishing.</label></li><li><label><input type="checkbox" data-progress="m08-4"> Can compare named volume and bind mount.</label></li><li><label><input type="checkbox" data-progress="m08-5"> Can read container logs and exit status.</label></li><li><label><input type="checkbox" data-progress="m08-6"> Can explain container versus VM.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 08.1</div><h3>Install Docker from the official repository</h3></div><span class="tag">Packages</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>The installation itself should reinforce repository trust, packages, services and architecture.</div>
+    <div class="box"><strong>Your challenge</strong>Use Docker's current Debian instructions for 64-bit Raspberry Pi OS rather than an old blog post. Record which packages and repository were added.</div>
+    <div class="box"><strong>Success looks like</strong>Docker Engine and Compose report versions; Docker service is active; your notes explain where the packages came from.</div><div class="box"><strong>Explain it back</strong>What could go wrong if you mix distro Docker packages with Docker's upstream packages?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read Docker's Raspberry Pi OS page and follow its link for 64-bit ARM/Debian.</li><li>Read the firewall caveat before changing host firewall rules.</li></ul><details class="hint"><summary>Need a hint?</summary>Prefer the official apt repository for a persistent lab. Convenience scripts are useful to understand but weaker as a learning path.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>docker --version
+docker compose version
+systemctl status docker</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 08.2</div><h3>Container lifecycle without a GUI</h3></div><span class="tag">CLI</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Portainer should later visualize concepts you already know.</div>
+    <div class="box"><strong>Your challenge</strong>Run a harmless web container, identify its image, process, published port, network and writable/persistent storage. Then stop and remove it.</div>
+    <div class="box"><strong>Success looks like</strong>You can predict what data disappears when the container is deleted.</div><div class="box"><strong>Explain it back</strong>What survived deletion: image, container writable layer, named volumes, bind-mounted host files?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read docker run/ps/inspect/logs/stop/rm help.</li><li>Use a vendor tutorial image or a small web server image.</li></ul><details class="hint"><summary>Need a hint?</summary>Use inspect when a shortcut command doesn't show enough detail.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>docker run -d --name web-lab -p 8080:80 nginx:alpine
+docker ps
+docker inspect web-lab
+docker logs web-lab
+docker stop web-lab
+docker rm web-lab</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 08.3</div><h3>Prove volume persistence</h3></div><span class="tag">Storage</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Container replacement should not erase application state when persistence is designed correctly.</div>
+    <div class="box"><strong>Your challenge</strong>Run a container with persistent storage, create a marker, delete/recreate the container, and verify the marker remains.</div>
+    <div class="box"><strong>Success looks like</strong>You can explain whether persistence came from a named volume or host bind mount.</div><div class="box"><strong>Explain it back</strong>Why is editing files inside a container usually the wrong way to make permanent configuration?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research Docker volumes and bind mounts.</li><li>Inspect the mount from Docker rather than guessing its host path.</li></ul><details class="hint"><summary>Need a hint?</summary>Named volumes are managed by Docker; bind mounts expose a chosen host path.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>docker volume create persistence-lab
+docker run --rm -v persistence-lab:/data alpine sh -c &#x27;echo survives &gt; /data/marker&#x27;
+docker run --rm -v persistence-lab:/data alpine cat /data/marker
+docker volume inspect persistence-lab</code></pre></details></section>
+    <nav class="footer-nav"><a href="07-storage-recovery.html">← 07 — Storage &amp; Recovery</a><a href="09-compose-operations.html">09 — Compose &amp; Operations →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>

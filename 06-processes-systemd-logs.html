@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>06 — Processes, systemd &amp; Logs | Linux Sysadmin Apprentice Lab</title>
+    <link rel="stylesheet" href="../assets/style.css"></head>
+    <body data-page="module-06"><div class="layout"><aside class="sidebar">
+    <div class="brand">Linux Sysadmin Apprentice Lab</div><div class="brand-sub">Pi = operate it. VM = abuse it.</div>
+    <div class="module-links"><a class="nav" href="../index.html">Course Home</a>
+<a class="nav" href="00-how-to-use-the-lab.html">00 — How to Use the Lab</a>
+<a class="nav" href="01-linux-mental-model.html">01 — Linux Mental Model</a>
+<a class="nav" href="02-shell-documentation.html">02 — Shell &amp; Documentation</a>
+<a class="nav" href="03-identity-permissions.html">03 — Identity &amp; Permissions</a>
+<a class="nav" href="04-ssh-remote-administration.html">04 — SSH &amp; Remote Administration</a>
+<a class="nav" href="05-networking-foundations.html">05 — Networking Foundations</a>
+<a class="nav current" href="06-processes-systemd-logs.html">06 — Processes, systemd &amp; Logs</a>
+<a class="nav" href="07-storage-recovery.html">07 — Storage &amp; Recovery</a>
+<a class="nav" href="08-docker-foundations.html">08 — Docker Foundations</a>
+<a class="nav" href="09-compose-operations.html">09 — Compose &amp; Operations</a>
+<a class="nav" href="10-dns-pi-hole.html">10 — DNS &amp; Pi-hole</a>
+<a class="nav" href="11-monitoring-dashboards.html">11 — Monitoring &amp; Dashboards</a>
+<a class="nav" href="12-git-documentation.html">12 — Git &amp; Documentation</a>
+<a class="nav" href="13-shell-automation-wrappers.html">13 — Shell Automation &amp; Wrappers</a>
+<a class="nav" href="14-ubuntu-fedora-break-fix-vms.html">14 — Ubuntu/Fedora Break-Fix VMs</a>
+<a class="nav" href="15-ansible-capstone.html">15 — Ansible &amp; Capstone</a>
+<div class="nav-group">Reference</div>
+<a class="nav" href="../reference/troubleshooting-ladder.html">Troubleshooting Ladder</a>
+<a class="nav" href="../reference/documentation-template.html">Documentation Template</a>
+<a class="nav" href="../reference/research-library.html">Research Library</a>
+<a class="nav" href="../print.html">Printable All-in-One</a></div></aside><main class="main"><div class="page">
+    <header class="hero"><div class="eyebrow">Module 06</div><h1>Processes, systemd &amp; Logs</h1><p class="subtitle">Services, journals, process ownership, mystery-service lab</p>
+    <div class="pills"><span class="pill">systemd</span><span class="pill">journald</span><span class="pill">Processes</span><span class="pill">Discovery</span></div></header>
+    
+<h2>This is the Nick Burns survival module</h2>
+<p>When a custom GUI says a service is 'up,' your friend should be able to prove what is actually running, who started it, where its unit/config lives, what it listens on and where it logs.</p>
+<div class="progress"><div class="progress-title">Module progress — <span data-progress-count></span></div>
+    <div class="bar"><span data-progress-bar></span></div>
+    <ul class="checks"><li><label><input type="checkbox" data-progress="m06-1"> Can map a PID to executable, user, parent process and sockets.</label></li><li><label><input type="checkbox" data-progress="m06-2"> Can distinguish a running process from a managed service.</label></li><li><label><input type="checkbox" data-progress="m06-3"> Can inspect a systemd unit without editing it.</label></li><li><label><input type="checkbox" data-progress="m06-4"> Can filter journal logs by unit and time.</label></li><li><label><input type="checkbox" data-progress="m06-5"> Can explain start/stop/restart/reload and enable/disable.</label></li><li><label><input type="checkbox" data-progress="m06-6"> Completed the mystery-service investigation.</label></li></ul>
+    <button data-reset-progress type="button">Reset this module</button></div><section class="task"><div class="task-head"><div><div class="task-num">Task 06.1</div><h3>Process family tree</h3></div><span class="tag">Processes</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A process does not exist in isolation. Parent/child relationships often reveal wrappers, launchers and supervision.</div>
+    <div class="box"><strong>Your challenge</strong>Choose a long-running process and identify its PID, PPID, user, command line and executable.</div>
+    <div class="box"><strong>Success looks like</strong>You can draw a small parent/child chain and explain which component is the actual workload.</div><div class="box"><strong>Explain it back</strong>Why might a wrapper process exit while the service it launched keeps running?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Research /proc/PID, ps fields, pgrep and process trees.</li><li>Do not kill anything in this task.</li></ul><details class="hint"><summary>Need a hint?</summary>Inspect before controlling. /proc exposes a live view of process state.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>ps -eo user,pid,ppid,etimes,cmd --forest
+pgrep -a sshd
+readlink -f /proc/PID/exe
+tr &#x27;\0&#x27; &#x27; &#x27; &lt; /proc/PID/cmdline; echo</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 06.2</div><h3>Interrogate systemd</h3></div><span class="tag">Service manager</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>A proper Linux service manager knows desired startup behavior, dependencies, execution command and status.</div>
+    <div class="box"><strong>Your challenge</strong>Pick one safe service and answer: Is it running? Is it enabled for boot? What exact unit file is loaded? What executable does it start?</div>
+    <div class="box"><strong>Success looks like</strong>You can find all four answers without opening a GUI.</div><div class="box"><strong>Explain it back</strong>Why are 'enabled' and 'running' different questions?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read systemctl's 'status', 'is-active', 'is-enabled' and 'cat' behavior.</li><li>Distinguish unit state from enablement.</li></ul><details class="hint"><summary>Need a hint?</summary>A service can be enabled but currently failed; active but disabled; or static and dependency-started.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>systemctl status ssh
+systemctl is-active ssh
+systemctl is-enabled ssh
+systemctl cat ssh
+systemctl show ssh -p FragmentPath -p ExecStart -p User</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 06.3</div><h3>Use the journal as a timeline</h3></div><span class="tag">Logs</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>Troubleshooting becomes much faster when you constrain logs by service and time instead of tailing everything.</div>
+    <div class="box"><strong>Your challenge</strong>Find the last boot's SSH service logs, then filter to the last 15 minutes.</div>
+    <div class="box"><strong>Success looks like</strong>You can correlate an event timestamp with a service state change.</div><div class="box"><strong>Explain it back</strong>Why is 'restart it and see' weaker than reading the log first?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Read journalctl docs for unit, boot, since/until and priority filters.</li><li>Note whether your Pi journal is persistent across reboots.</li></ul><details class="hint"><summary>Need a hint?</summary>Start with a narrow question: service + time window.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>journalctl -u ssh --since &#x27;-15 min&#x27;
+journalctl -u ssh -b
+journalctl -p warning..alert -b</code></pre></details></section><section class="task"><div class="task-head"><div><div class="task-num">Task 06.4</div><h3>Mystery service: work backward</h3></div><span class="tag">Capstone lab</span></div>
+    <div class="grid"><div class="box"><strong>Why it matters</strong>This directly simulates an undocumented environment with a custom wrapper.</div>
+    <div class="box"><strong>Your challenge</strong>Create or have a friend create a harmless mystery web service. Without being told how it was launched, identify: listener → PID → executable → parent → systemd unit/container → config → logs.</div>
+    <div class="box"><strong>Success looks like</strong>You produce a one-page runbook containing every layer and can restart the service through the correct supervisor.</div><div class="box"><strong>Explain it back</strong>What clues would tell you that a custom wrapper is merely calling systemctl or docker compose?</div></div><h4>Research before touching the answer</h4><ul class="search-list"><li>Use the discovery chain at the top of the course.</li><li>Search by evidence you have: port, PID, executable name, unit cgroup, container label.</li></ul><details class="hint"><summary>Need a hint?</summary>If systemd owns the process, its cgroup and journal usually give strong clues. If Docker owns it, inspect the container instead of editing inside it.</details><details class="commands"><summary>Example commands — open only after you investigate</summary><pre class="shell"><code>sudo ss -lntup
+ps -fp PID
+cat /proc/PID/cgroup
+systemctl status PID
+docker ps --no-trunc
+docker inspect CONTAINER</code></pre></details></section>
+    <nav class="footer-nav"><a href="05-networking-foundations.html">← 05 — Networking Foundations</a><a href="07-storage-recovery.html">07 — Storage &amp; Recovery →</a></nav>
+    </div></main></div><script src="../assets/site.js"></script></body></html>
