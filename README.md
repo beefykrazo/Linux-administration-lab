@@ -1,6 +1,7 @@
 # Linux Sysadmin Apprentice Lab
 
 A static, no-build curriculum site for a Raspberry Pi 4 + Windows + VirtualBox learning lab.
+Deployed at https://beefykrazo.github.io/Linux-administration-lab/
 
 ## Why this format
 
